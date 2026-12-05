@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>امتحان إحصاء ٣ ثانوي - المستر أحمد جمال الديب</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --primary: #0f3d68;
+      --primary-2: #1964a8;
+      --accent: #0d9488;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Cairo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+      padding: 24px 28px;
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+      box-shadow: 0 10px 25px rgba(15, 61, 104, 0.16);
+    }
+
+    .hero h1 { font-size: 1.55rem; font-weight: 800; margin-bottom: 6px; }
+    .hero p { font-size: 0.98rem; opacity: 0.92; }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+    }
+
+    .student-inputs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .student-inputs input {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      min-width: 170px;
+    }
+
+    .timer-box {
+      background: #eff6ff;
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .timer-box.danger {
+      background: #fef2f2;
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+      gap: 8px;
+      background: var(--card);
+      padding: 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .nav-btn {
+      height: 38px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .nav-btn.answered { background: #dbeafe; border-color: #60a5fa; color: var(--primary); }
+    .nav-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .nav-btn.correct { background: #dcfce7; border-color: var(--success); color: #166534; }
+    .nav-btn.wrong { background: #fee2e2; border-color: var(--danger); color: #991b1b; }
+
+    .question-card {
+      background: var(--card);
+      padding: 22px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .q-text {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.15s;
+      font-weight: 600;
+    }
+
+    .option-label:hover { background: #f8fafc; border-color: #94a3b8; }
+    .option-label input { accent-color: var(--primary); transform: scale(1.15); }
+
+    .option-label.correct-opt { background: #f0fdf4; border-color: var(--success); color: #14532d; }
+    .option-label.wrong-opt { background: #fef2f2; border-color: var(--danger); color: #7f1d1d; }
+
+    .explanation {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      border-right: 4px solid var(--accent);
+      font-size: 0.93rem;
+      display: none;
+    }
+
+    .explanation.show { display: block; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+    }
+
+    .btn {
+      padding: 11px 20px;
+      border-radius: 12px;
+      border: none;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-2); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-success { background: var(--accent); color: #fff; }
+
+    .result-box {
+      background: var(--card);
+      padding: 24px;
+      border-radius: var(--radius);
+      border: 2px solid var(--primary);
+      margin-top: 20px;
+      display: none;
+    }
+
+    .result-box.show { display: block; }
+    .score-big { font-size: 2rem; font-weight: 800; color: var(--primary); margin: 8px 0; }
+
+    @media print {
+      .topbar, .nav-grid, .actions, .no-print { display: none !important; }
+      .explanation { display: block !important; }
+      body { background: #fff; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <h1>امتحان إحصاء ٣ ثانوي — الوحدة الأولى: الارتباط والانحدار</h1>
+      <p>الصف الثالث الثانوي (الشعبة الأدبية) • ٢٠ سؤال اختيار من متعدد • مستر / أحمد جمال الديب</p>
+    </header>
+
+    <div class="topbar">
+      <div class="student-inputs">
+        <input type="text" id="studentName" placeholder="اسم الطالب الثلاثي" />
+        <input type="tel" id="studentPhone" placeholder="رقم الهاتف" />
+      </div>
+      <div class="timer-box" id="timerBox">الوقت المتبقي: 30:00</div>
+    </div>
+
+    <div class="nav-grid" id="navGrid"></div>
+
+    <main id="questionsContainer"></main>
+
+    <div class="actions">
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-secondary" id="prevBtn" type="button">السؤال السابق</button>
+        <button class="btn btn-secondary" id="nextBtn" type="button">السؤال التالي</button>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-success" id="submitBtn" type="button">تسليم الامتحان وعرض النتيجة</button>
+        <button class="btn btn-secondary" id="resetBtn" type="button">إعادة المحاولة</button>
+      </div>
+    </div>
+
+    <section class="result-box" id="resultBox">
+      <h2>نتيجة الامتحان</h2>
+      <div class="score-big" id="scoreText">0 / 20</div>
+      <p id="studentSummary"></p>
+      <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;" class="no-print">
+        <button class="btn btn-primary" onclick="window.print()">طباعة / حفظ PDF</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      {
+        id: 1,
+        q: "إذا كان معامل الارتباط الخطي لـ بيرسون بين متغيرين يساوي r = -0.92، فإن نوع العلاقة ودرجتها بين المتغيرين تكون:",
+        opts: ["طردية قوية", "عكسية قوية", "عكسية ضعيفة"],
+        ans: 1,
+        exp: "الإشارة السالبة تعني علاقة عكسية، والقيمة 0.92 قريبة جداً من 1 لذا فهي قوية."
+      },
+      {
+        id: 2,
+        q: "أي من القيم التالية تمثل أقوى ارتباط عكسي بين متغيرين س و ص؟",
+        opts: ["-0.45", "-0.85", "-0.12"],
+        ans: 1,
+        exp: "أقوى ارتباط عكسي هو الأقرب إلى -1؛ ومن بين الخيارات -0.85 هو الأكبر في القيمة المطلقة مع إشارة سالبة."
+      },
+      {
+        id: 3,
+        q: "إذا كان n = 10، Σx = 50، Σy = 60، Σxy = 360، Σx² = 310، Σy² = 420، فإن معامل ارتباط بيرسون r يساوي:",
+        opts: ["0.50", "1.00", "0.80"],
+        ans: 1,
+        exp: "r = [10(360) - 50×60] / √([10(310) - 50²][10(420) - 60²]) = 600 / √(600×600) = 600 / 600 = 1.00."
+      },
+      {
+        id: 4,
+        q: "إذا كانت معادلة خط انحدار ص على س هي ŷ = 3 + 0.5x، فإن معامل ارتباط بيرسون r بين س و ص يكون:",
+        opts: ["موجباً دائماً", "سالباً دائماً", "صفراً دائماً"],
+        ans: 0,
+        exp: "معامل الانحدار b = +0.5 موجب، ومعامل ارتباط بيرسون له نفس إشارة معامل الانحدار دائماً."
+      },
+      {
+        id: 5,
+        q: "إذا كان معامل ارتباط الرتب لـ سبيرمان بين متغيرين لـ 7 طلاب يساوي r_s = 0.5، فإن Σd² يساوي:",
+        opts: ["14", "28", "42"],
+        ans: 1,
+        exp: "0.5 = 1 - (6·Σd²) / (7×48) ⇒ (6·Σd²)/336 = 0.5 ⇒ 6·Σd² = 168 ⇒ Σd² = 28."
+      },
+      {
+        id: 6,
+        q: "عند حساب معامل ارتباط الرتب لـ سبيرمان، إذا كان ترتيب س عكس ترتيب ص تماماً لـ 6 مفردات، فإن قيمة Σd² تساوي:",
+        opts: ["35", "70", "105"],
+        ans: 1,
+        exp: "للترتيب العكسي التام: Σd² = n(n² - 1)/3 = 6(36 - 1)/3 = 2 × 35 = 70."
+      },
+      {
+        id: 7,
+        q: "إذا كانت معادلة خط انحدار ص على س هي ŷ = 2.4 + 1.3x والقيمة الفعلية ص = 8.1 عند x = 4، فإن مقدار خطأ التقدير يساوي:",
+        opts: ["0.5", "7.6", "2.4"],
+        ans: 0,
+        exp: "ŷ = 2.4 + 1.3(4) = 7.6، ومقدار خطأ التقدير |y - ŷ| = |8.1 - 7.6| = 0.5."
+      },
+      {
+        id: 8,
+        q: "إذا وقعت جميع نقط شكل الانتشار لمتغيرين على مستقيم واحد ميله سالب، فإن معامل ارتباط بيرسون r يساوي:",
+        opts: ["1", "-1", "0"],
+        ans: 1,
+        exp: "وقوع جميع النقاط على خط مستقيم بدقة يعني ارتباطاً طردياً أو عكسياً تاماً، والميل السالب يعني r = -1."
+      },
+      {
+        id: 9,
+        q: "إذا كان n = 6، Σx = 30، Σy = 42، Σxy = 240، Σx² = 190، فإن معامل الانحدار b في ŷ = a + bx يساوي:",
+        opts: ["0.50", "0.75", "1.20"],
+        ans: 1,
+        exp: "b = [6(240) - 30×42] / [6(190) - 30²] = (1440 - 1260) / (1140 - 900) = 180 / 240 = 0.75."
+      },
+      {
+        id: 10,
+        q: "باستخدام بيانات السؤال السابق (n = 6، Σx = 30، Σy = 42، b = 0.75)، فإن الثابت a في المعادلة ŷ = a + bx يساوي:",
+        opts: ["2.50", "3.25", "4.00"],
+        ans: 1,
+        exp: "x̄ = 30/6 = 5، ȳ = 42/6 = 7، إذن a = ȳ - b·x̄ = 7 - 0.75(5) = 7 - 3.75 = 3.25."
+      },
+      {
+        id: 11,
+        q: "أي من النقاط التالية يمر بها دائماً خط انحدار ص على س المحسوب بطريقة المربعات الصغرى؟",
+        opts: ["(0, 0)", "(x̄, ȳ)", "(1, 1)"],
+        ans: 1,
+        exp: "خط الانحدار بطريقة المربعات الصغرى يمر دائماً بنقطة المتوسطين الحسابيين (x̄, ȳ)."
+      },
+      {
+        id: 12,
+        q: "إذا كان x̄ = 8، ȳ = 15، ومعادلة خط انحدار ص على س هي ŷ = a + 1.5x، فإن قيمة a تساوي:",
+        opts: ["3", "12", "27"],
+        ans: 0,
+        exp: "a = ȳ - b·x̄ = 15 - 1.5(8) = 15 - 12 = 3."
+      },
+      {
+        id: 13,
+        q: "في حساب معامل ارتباط الرتب لـ سبيرمان، إذا تكررت قيمة واحتلت الترتيبين الثالث والرابع، فإن الرتبة المخصصة لكل منهما تساوي:",
+        opts: ["3", "3.5", "4"],
+        ans: 1,
+        exp: "نحسب متوسط الرتبتين المتكررتين: (3 + 4) / 2 = 3.5."
+      },
+      {
+        id: 14,
+        q: "إذا كان معامل التحديد بين س و ص يساوي 0.64 والعلاقة عكسية، فإن معامل ارتباط بيرسون r يساوي:",
+        opts: ["0.80", "-0.80", "-0.64"],
+        ans: 1,
+        exp: "r² = 0.64 ⇒ |r| = 0.80، وبما أن العلاقة عكسية فإن r = -0.80."
+      },
+      {
+        id: 15,
+        q: "الميزة الأساسية لمعامل ارتباط الرتب لـ سبيرمان مقارنة بمعامل ارتباط بيرسون هي أنه:",
+        opts: ["للبيانات الكمية فقط", "يصلح للبيانات الوصفية والكمية معاً", "لا يتأثر بالترتيب"],
+        ans: 1,
+        exp: "اعتماد سبيرمان على الرتب يجعله مناسباً للبيانات الوصفية (الترتيبية) والكمية معاً."
+      },
+      {
+        id: 16,
+        q: "إذا كانت معادلة الانحدار ŷ = 12 - 0.8x، فإن مقدار التغير في ŷ عندما تزداد x بمقدار 5 وحدات هو:",
+        opts: ["تزداد بمقدار 4", "تتناقص بمقدار 4", "تتناقص بمقدار 0.8"],
+        ans: 1,
+        exp: "Δŷ = b · Δx = (-0.8) × 5 = -4، أي تتناقص بمقدار 4 وحدات."
+      },
+      {
+        id: 17,
+        q: "إذا كان Σ(x_i - x̄)(y_i - ȳ) = 36، Σ(x_i - x̄)² = 25، Σ(y_i - ȳ)² = 64، فإن r يساوي:",
+        opts: ["0.75", "0.90", "0.60"],
+        ans: 1,
+        exp: "r = 36 / √(25 × 64) = 36 / (5 × 8) = 36 / 40 = 0.90."
+      },
+      {
+        id: 18,
+        q: "في أي معادلة انحدار لـ ص على س بطريقة المربعات الصغرى، فإن مجموع الفروق Σ(y_i - ŷ_i) يساوي دائماً:",
+        opts: ["0", "1", "n"],
+        ans: 0,
+        exp: "من خصائص طريقة المربعات الصغرى أن مجموع الفروق بين القيم الفعلية والتقديرية يساوي صفراً دائماً."
+      },
+      {
+        id: 19,
+        q: "إذا كانت ŷ = 5 + 2x ومعادلة انحدار س على ص هي x̂ = 1 + 0.32y، فإن معامل ارتباط بيرسون r يساوي:",
+        opts: ["0.64", "0.80", "1.00"],
+        ans: 1,
+        exp: "r² = b_yx · b_xy = 2 × 0.32 = 0.64 ⇒ r = √0.64 = 0.80."
+      },
+      {
+        id: 20,
+        q: "لـ 5 طلاب، رتب الرياضيات (1, 3, 2, 5, 4) ورتب الإحصاء (2, 4, 1, 5, 3) على الترتيب، فإن r_s يساوي:",
+        opts: ["0.80", "0.90", "0.50"],
+        ans: 0,
+        exp: "الفروق d هي (-1, -1, 1, 0, 1)، إذن Σd² = 4، و r_s = 1 - (6×4)/(5×24) = 1 - 24/120 = 0.80."
+      }
+    ];
+
+    const params = new URLSearchParams(window.location.search);
+    const instantMode = params.get("instant") === "true";
+    if (params.get("student")) {
+      document.getElementById("studentName").value = params.get("student");
+    }
+
+    let currentIdx = 0;
+    let submitted = false;
+    let remainingSec = 30 * 60;
+    const answers = Array(QUESTIONS.length).fill(null);
+
+    const navGrid = document.getElementById("navGrid");
+    const questionsContainer = document.getElementById("questionsContainer");
+    const timerBox = document.getElementById("timerBox");
+    const resultBox = document.getElementById("resultBox");
+
+    function renderNav() {
+      navGrid.innerHTML = "";
+      QUESTIONS.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "nav-btn";
+        btn.textContent = item.id;
+        if (idx === currentIdx) btn.classList.add("active");
+        if (answers[idx] !== null) btn.classList.add("answered");
+        if (submitted) {
+          if (answers[idx] === item.ans) btn.classList.add("correct");
+          else btn.classList.add("wrong");
+        }
+        btn.onclick = () => {
+          currentIdx = idx;
+          renderAll();
+        };
+        navGrid.appendChild(btn);
+      });
+    }
+
+    function renderQuestions() {
+      questionsContainer.innerHTML = "";
+      QUESTIONS.forEach((item, qIdx) => {
+        const card = document.createElement("article");
+        card.className = "question-card";
+        card.id = `q-card-${qIdx}`;
+
+        const meta = document.createElement("div");
+        meta.className = "q-meta";
+        meta.innerHTML = `<span>سؤال ${item.id} من ${QUESTIONS.length}</span><span>درجة واحدة</span>`;
+
+        const qText = document.createElement("div");
+        qText.className = "q-text";
+        qText.textContent = item.q;
+
+        const optsDiv = document.createElement("div");
+        optsDiv.className = "options";
+
+        const letters = ["أ", "ب", "ج"];
+        item.opts.forEach((optText, oIdx) => {
+          const label = document.createElement("label");
+          label.className = "option-label";
+
+          const input = document.createElement("input");
+          input.type = "radio";
+          input.name = `q_${item.id}`;
+          input.checked = answers[qIdx] === oIdx;
+          input.disabled = submitted;
+
+          input.onchange = () => {
+            answers[qIdx] = oIdx;
+            renderNav();
+            if (instantMode) {
+              const expEl = document.getElementById(`exp-${qIdx}`);
+              if (expEl) expEl.classList.add("show");
+            }
+          };
+
+          if (submitted || (instantMode && answers[qIdx] !== null)) {
+            if (oIdx === item.ans) label.classList.add("correct-opt");
+            else if (answers[qIdx] === oIdx && oIdx !== item.ans) label.classList.add("wrong-opt");
+          }
+
+          const span = document.createElement("span");
+          span.textContent = `(${letters[oIdx]}) ${optText}`;
+
+          label.appendChild(input);
+          label.appendChild(span);
+          optsDiv.appendChild(label);
+        });
+
+        const expDiv = document.createElement("div");
+        expDiv.className = "explanation" + (submitted || (instantMode && answers[qIdx] !== null) ? " show" : "");
+        expDiv.id = `exp-${qIdx}`;
+        expDiv.textContent = `التوضيح: ${item.exp}`;
+
+        card.appendChild(meta);
+        card.appendChild(qText);
+        card.appendChild(optsDiv);
+        card.appendChild(expDiv);
+        questionsContainer.appendChild(card);
+      });
+
+      const activeCard = document.getElementById(`q-card-${currentIdx}`);
+      if (activeCard) {
+        activeCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function renderAll() {
+      renderNav();
+      renderQuestions();
+    }
+
+    function submitExam() {
+      if (submitted) return;
+      submitted = true;
+      let score = 0;
+      QUESTIONS.forEach((q, i) => {
+        if (answers[i] === q.ans) score++;
+      });
+
+      const name = document.getElementById("studentName").value.trim() || "طالب غير مسجل الاسم";
+      const phone = document.getElementById("studentPhone").value.trim();
+      const pct = ((score / QUESTIONS.length) * 100).toFixed(1);
+
+      document.getElementById("scoreText").textContent = `${score} / ${QUESTIONS.length} (${pct}%)`;
+      document.getElementById("studentSummary").textContent =
+        `الاسم: ${name}${phone ? " | الهاتف: " + phone : ""} — وحدة الارتباط والانحدار (إحصاء ٣ ثانوي)`;
+      resultBox.classList.add("show");
+      renderAll();
+      resultBox.scrollIntoView({ behavior: "smooth" });
+    }
+
+    document.getElementById("prevBtn").onclick = () => {
+      if (currentIdx > 0) {
+        currentIdx--;
+        renderAll();
+      }
+    };
+
+    document.getElementById("nextBtn").onclick = () => {
+      if (currentIdx < QUESTIONS.length - 1) {
+        currentIdx++;
+        renderAll();
+      }
+    };
+
+    document.getElementById("submitBtn").onclick = submitExam;
+
+    document.getElementById("resetBtn").onclick = () => {
+      submitted = false;
+      currentIdx = 0;
+      remainingSec = 30 * 60;
+      answers.fill(null);
+      resultBox.classList.remove("show");
+      renderAll();
+    };
+
+    const timerInterval = setInterval(() => {
+      if (submitted) {
+        clearInterval(timerInterval);
+        return;
+      }
+      remainingSec--;
+      if (remainingSec <= 0) {
+        remainingSec = 0;
+        clearInterval(timerInterval);
+        submitExam();
+      }
+      const mins = String(Math.floor(remainingSec / 60)).padStart(2, "0");
+      const secs = String(remainingSec % 60).padStart(2, "0");
+      timerBox.textContent = `الوقت المتبقي: ${mins}:${secs}`;
+      if (remainingSec <= 180) timerBox.classList.add("danger");
+    }, 1000);
+
+    renderAll();
+  </script>
+</body>
+</html>
